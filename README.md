@@ -1,145 +1,162 @@
-# 🖥️ API RESTful de Computadores con Laravel
+# Primer Parcial - API REST de Computadoras y Categorias
 
-Este proyecto consiste en el desarrollo de una API RESTful utilizando Laravel para la gestión de computadores, como parte de un taller académico de desarrollo backend.
+Proyecto desarrollado en Laravel para la gestion de inventario tecnologico, implementando operaciones CRUD para computadoras y categorias, relaciones Eloquent, validaciones con Form Requests, seeders y factories.
 
-La API permite realizar operaciones CRUD (Crear, Leer, Actualizar y Eliminar) sobre la entidad **computers**, implementando buenas prácticas como validaciones, arquitectura MVC y uso de Eloquent ORM.
+## Tecnologias Utilizadas
 
----
+- Laravel 11
+- PHP 8.x
+- MySQL
+- Eloquent ORM
+- Form Requests de Laravel
+- Reglas de validacion de Laravel (required, unique, exists, boolean, integer, min, max)
 
-## 🚀 Tecnologías utilizadas
+## Instrucciones de Instalacion
 
-- PHP 8+
-- Laravel
-- MySQL / PostgreSQL
-- Composer
-
----
-
-## 📂 Estructura del proyecto
-
-El proyecto sigue el patrón **MVC (Modelo - Vista - Controlador)**:
-
-- `app/Models` → Modelos Eloquent
-- `app/Http/Controllers` → Controladores API
-- `app/Http/Requests` → Validaciones (Form Request)
-- `database/migrations` → Estructura de base de datos
-- `routes/api.php` → Definición de rutas API
-
----
-
-## 🧩 Funcionalidades implementadas
-
-- ✔ Migración de la tabla `computers`
-- ✔ Modelo Eloquent con asignación masiva (`$fillable`)
-- ✔ Controlador tipo API Resource (CRUD completo)
-- ✔ Validaciones mediante Form Request
-- ✔ Respuestas en formato JSON
-
----
-
-## 📊 Endpoints de la API
-
-| Método | Endpoint            | Descripción              |
-| ------ | ------------------- | ------------------------ |
-| GET    | /api/computers      | Listar computadores      |
-| POST   | /api/computers      | Crear un computador      |
-| GET    | /api/computers/{id} | Obtener un computador    |
-| PUT    | /api/computers/{id} | Actualizar un computador |
-| DELETE | /api/computers/{id} | Eliminar un computador   |
-
----
-
-## ⚙️ Instalación y ejecución
-
-### 1. Clonar el repositorio
+1. Clonar el repositorio.
 
 ```bash
 git clone https://github.com/andres930500/Taller_Laravel2.git
 cd Taller_Laravel2
 ```
 
----
-
-### 2. Instalar dependencias
+2. Instalar dependencias.
 
 ```bash
 composer install
 ```
 
----
-
-### 3. Configurar variables de entorno
-
-Copiar el archivo `.env`:
+3. Configurar el archivo .env.
 
 ```bash
 cp .env.example .env
-```
-
-Configurar la base de datos en `.env`:
-
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=taller_dos
-DB_USERNAME=root
-DB_PASSWORD=
-```
-
----
-
-### 4. Generar clave de aplicación
-
-```bash
 php artisan key:generate
 ```
 
----
-
-### 5. Ejecutar migraciones
+4. Ejecutar el comando maestro para crear estructura y datos iniciales.
 
 ```bash
-php artisan migrate
+php artisan migrate:fresh --seed
 ```
 
----
+## Estructura del Proyecto (Puntos Clave)
 
-### 6. Levantar servidor
+- Se implementa una relacion 1 a N entre categorias y computadoras:
+    - Una categoria tiene muchas computadoras.
+    - Una computadora pertenece a una categoria.
+- Se usan Form Requests independientes para categorias:
+    - CreateCategoryRequest para creacion.
+    - UpdateCategoryRequest para edicion.
+- En computadoras se usa Eager Loading para exponer la categoria relacionada en respuestas de consulta (show e index).
 
-```bash
-php artisan serve
+## Endpoints de la API
+
+| Metodo | Endpoint                              | Descripcion                                                                       |
+| ------ | ------------------------------------- | --------------------------------------------------------------------------------- |
+| GET    | /api/computers                        | Listar computadoras                                                               |
+| GET    | /api/categories                       | Listar categorias                                                                 |
+| GET    | /api/categories/active-with-computers | Metodo adicional solicitado: categorias activas con sus computadoras relacionadas |
+
+## Decisiones Tecnicas
+
+En la migracion que agrega category_id y barcode a la tabla computers, ambos campos se dejaron nullable temporalmente para mantener compatibilidad con datos existentes en la base de datos sin usar valores por defecto, cumpliendo el requerimiento del punto 4.1.2 sobre no definir default para barcode.
+
+Esta decision permite migrar sin romper registros previos y mantener integridad referencial durante la evolucion del esquema.
+
+## Ejemplos de Respuesta y Peticion
+
+### Ejemplo de creacion de computadora (POST)
+
+Endpoint: POST /api/computers
+
+```json
+{
+    "category_id": 1,
+    "computer_brand": "Dell",
+    "computer_model": "XPS 15",
+    "barcode": "7701234567890",
+    "computer_price": 5499.99,
+    "computer_ram_size": 16,
+    "computer_is_laptop": true
+}
 ```
 
----
+### Ejemplo de respuesta del show de computadora (Eager Loading)
 
-## 🧪 Pruebas de la API
+Endpoint: GET /api/computers/1
 
-Se recomienda usar herramientas como:
-
-- Postman
-- Thunder Client (VS Code)
-
-Base URL:
-
-```bash
-http://127.0.0.1:8000/api/computers
+```json
+{
+    "success": true,
+    "data": {
+        "id_computer": 1,
+        "category_id": 1,
+        "computer_brand": "Dell",
+        "computer_model": "XPS 15",
+        "barcode": "7701234567890",
+        "computer_price": 5499.99,
+        "computer_ram_size": 16,
+        "computer_is_laptop": true,
+        "created_at": "2026-04-16T10:20:30.000000Z",
+        "updated_at": "2026-04-16T10:20:30.000000Z",
+        "category": {
+            "id": 1,
+            "name": "Laptops",
+            "description": "Portable computers for work and study.",
+            "status": true,
+            "display_order": 5,
+            "created_at": "2026-04-16T10:00:00.000000Z",
+            "updated_at": "2026-04-16T10:00:00.000000Z"
+        }
+    },
+    "message": "Computer fetched successfully with category relation."
+}
 ```
 
----
+### Ejemplo de respuesta del metodo adicional
 
-## 🎯 Objetivo del proyecto
+Endpoint: GET /api/categories/active-with-computers
 
-Aplicar los conocimientos adquiridos en el uso de Laravel para la construcción de APIs RESTful, incluyendo:
-
-- Migraciones
-- Modelos Eloquent
-- Controladores API
-- Validaciones
-- Organización del código
-
----
-
-## 👨‍💻 Autor
-
-**Andres Gonzalez Lopez**
+```json
+{
+    "success": true,
+    "data": [
+        {
+            "id": 1,
+            "name": "Laptops",
+            "description": "Portable computers for work and study.",
+            "status": true,
+            "display_order": 5,
+            "created_at": "2026-04-16T10:00:00.000000Z",
+            "updated_at": "2026-04-16T10:00:00.000000Z",
+            "computers": [
+                {
+                    "id_computer": 1,
+                    "category_id": 1,
+                    "computer_brand": "Dell",
+                    "computer_model": "XPS 15",
+                    "barcode": "7701234567890",
+                    "computer_price": 5499.99,
+                    "computer_ram_size": 16,
+                    "computer_is_laptop": true,
+                    "created_at": "2026-04-16T10:20:30.000000Z",
+                    "updated_at": "2026-04-16T10:20:30.000000Z"
+                },
+                {
+                    "id_computer": 2,
+                    "category_id": 1,
+                    "computer_brand": "Lenovo",
+                    "computer_model": "ThinkPad T14",
+                    "barcode": "7701234567891",
+                    "computer_price": 4299.5,
+                    "computer_ram_size": 32,
+                    "computer_is_laptop": true,
+                    "created_at": "2026-04-16T10:22:10.000000Z",
+                    "updated_at": "2026-04-16T10:22:10.000000Z"
+                }
+            ]
+        }
+    ],
+    "message": "Active categories with computers fetched successfully."
+}
+```

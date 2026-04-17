@@ -2,13 +2,22 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
+use App\Models\Category;
 use App\Models\Computer;
+use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        \App\Models\Computer::factory()->count(50)->create();
+        // Limpiamos primero para poder correr db:seed varias veces sin choques de unique o llaves foraneas.
+        Computer::query()->delete();
+        Category::query()->delete();
+
+        // Ojo: correr primero el de categorias para que no falle por la llave foranea.
+        $this->call(CategorySeeder::class);
+
+        // Despues de categorias, ahora si creamos computadoras con category_id valido.
+        $this->call(ComputerSeeder::class);
     }
 }
